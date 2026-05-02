@@ -94,19 +94,14 @@ public class DrawingBoard extends JPanel implements MouseListener, MouseMotionLi
 
         g2d.drawRect(minX - 5, minY - 5, maxX - minX + 10, maxY - minY + 10);
 
-        int handleSize = 8;
-        int[] handlePositionsX = {minX - handleSize/2, (minX + maxX)/2 - handleSize/2, maxX - handleSize/2};
-        int[] handlePositionsY = {minY - handleSize/2, (minY + maxY)/2 - handleSize/2, maxY - handleSize/2};
+        int handleSize = 10;
+        int handleX = maxX - handleSize / 2;
+        int handleY = maxY - handleSize / 2;
 
         g2d.setColor(Color.WHITE);
-        for (int y : handlePositionsY) {
-            for (int x : handlePositionsX) {
-                g2d.fillRect(x, y, handleSize, handleSize);
-                g2d.setColor(Color.BLUE);
-                g2d.drawRect(x, y, handleSize, handleSize);
-                g2d.setColor(Color.WHITE);
-            }
-        }
+        g2d.fillRect(handleX, handleY, handleSize, handleSize);
+        g2d.setColor(Color.BLUE);
+        g2d.drawRect(handleX, handleY, handleSize, handleSize);
     }
 
     private void drawPreviewShape(Graphics2D g2d) {
@@ -146,11 +141,15 @@ public class DrawingBoard extends JPanel implements MouseListener, MouseMotionLi
         if (currentTool == ToolType.SELECT) {
             Shape clickedShape = findShapeAt(startX, startY);
             if (clickedShape != null) {
-                selectedShape = clickedShape;
-                selectedShapeIndex = shapes.indexOf(clickedShape);
+                if (selectedShape != clickedShape) {
+                    selectedShape = clickedShape;
+                    selectedShapeIndex = shapes.indexOf(clickedShape);
+                }
+                saveStateBeforeAction();
                 currentAction = MouseAction.MOVING;
                 setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
             } else if (isOnResizeHandle(startX, startY)) {
+                saveStateBeforeAction();
                 currentAction = MouseAction.SCALING;
                 setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
             } else {
@@ -508,5 +507,92 @@ public class DrawingBoard extends JPanel implements MouseListener, MouseMotionLi
 
     public void setModified(boolean modified) {
         isModified = modified;
+    }
+
+    public Shape getSelectedShape() {
+        return selectedShape;
+    }
+
+    public boolean hasSelectedShape() {
+        return selectedShape != null;
+    }
+
+    public boolean applyColorToSelected(Color color) {
+        if (selectedShape != null) {
+            saveStateBeforeAction();
+            selectedShape.setColor(color);
+            isModified = true;
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean applyStrokeWidthToSelected(float strokeWidth) {
+        if (selectedShape != null) {
+            saveStateBeforeAction();
+            selectedShape.setStrokeWidth(strokeWidth);
+            isModified = true;
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean applyFillColorToSelected(Color fillColor) {
+        if (selectedShape != null) {
+            saveStateBeforeAction();
+            selectedShape.setFilled(true);
+            selectedShape.setFillColor(fillColor);
+            isModified = true;
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean setSelectedShapeFilled(boolean filled) {
+        if (selectedShape != null) {
+            saveStateBeforeAction();
+            selectedShape.setFilled(filled);
+            isModified = true;
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean editSelectedText() {
+        if (selectedShape != null && selectedShape instanceof TextShape) {
+            TextShape textShape = (TextShape) selectedShape;
+            String currentText = textShape.getText();
+            String newText = (String) JOptionPane.showInputDialog(this, "请输入文字：", "编辑文字",
+                    JOptionPane.QUESTION_MESSAGE, null, null, currentText);
+            if (newText != null && !newText.trim().isEmpty()) {
+                saveStateBeforeAction();
+                textShape.setText(newText);
+                isModified = true;
+                repaint();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean applyFontToSelected(String fontName, int fontSize) {
+        if (selectedShape != null && selectedShape instanceof TextShape) {
+            saveStateBeforeAction();
+            TextShape textShape = (TextShape) selectedShape;
+            if (fontName != null) {
+                textShape.setFontName(fontName);
+            }
+            if (fontSize > 0) {
+                textShape.setFontSize(fontSize);
+            }
+            isModified = true;
+            repaint();
+            return true;
+        }
+        return false;
     }
 }

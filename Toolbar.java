@@ -153,7 +153,23 @@ public class Toolbar extends JToolBar {
                     currentStrokeColor = newColor;
                     strokeColorButton.setBackground(currentStrokeColor);
                     strokeColorButton.setForeground(getContrastColor(currentStrokeColor));
-                    drawingBoard.setCurrentColor(currentStrokeColor);
+
+                    if (drawingBoard.hasSelectedShape()) {
+                        int result = JOptionPane.showConfirmDialog(drawingBoard,
+                                "是否将颜色应用到选中的图形？\n\n" +
+                                "• 点击\"是\"：应用到选中图形\n" +
+                                "• 点击\"否\"：仅设置默认颜色",
+                                "应用颜色",
+                                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                        if (result == JOptionPane.YES_OPTION) {
+                            drawingBoard.applyColorToSelected(currentStrokeColor);
+                            updateButtonStates();
+                        } else {
+                            drawingBoard.setCurrentColor(currentStrokeColor);
+                        }
+                    } else {
+                        drawingBoard.setCurrentColor(currentStrokeColor);
+                    }
                 }
             }
         });
@@ -172,7 +188,23 @@ public class Toolbar extends JToolBar {
                     currentFillColor = newColor;
                     fillColorButton.setBackground(currentFillColor);
                     fillColorButton.setForeground(getContrastColor(currentFillColor));
-                    drawingBoard.setCurrentFillColor(currentFillColor);
+
+                    if (drawingBoard.hasSelectedShape()) {
+                        int result = JOptionPane.showConfirmDialog(drawingBoard,
+                                "是否将填充颜色应用到选中的图形？\n\n" +
+                                "• 点击\"是\"：应用到选中图形\n" +
+                                "• 点击\"否\"：仅设置默认填充颜色",
+                                "应用填充颜色",
+                                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                        if (result == JOptionPane.YES_OPTION) {
+                            drawingBoard.applyFillColorToSelected(currentFillColor);
+                            updateButtonStates();
+                        } else {
+                            drawingBoard.setCurrentFillColor(currentFillColor);
+                        }
+                    } else {
+                        drawingBoard.setCurrentFillColor(currentFillColor);
+                    }
                 }
             }
         });
@@ -250,7 +282,23 @@ public class Toolbar extends JToolBar {
                 String selected = (String) strokeWidthComboBox.getSelectedItem();
                 if (selected != null) {
                     float width = Float.parseFloat(selected);
-                    drawingBoard.setCurrentStrokeWidth(width);
+
+                    if (drawingBoard.hasSelectedShape()) {
+                        int result = JOptionPane.showConfirmDialog(drawingBoard,
+                                "是否将粗细应用到选中的图形？\n\n" +
+                                "• 点击\"是\"：应用到选中图形\n" +
+                                "• 点击\"否\"：仅设置默认粗细",
+                                "应用线条粗细",
+                                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                        if (result == JOptionPane.YES_OPTION) {
+                            drawingBoard.applyStrokeWidthToSelected(width);
+                            updateButtonStates();
+                        } else {
+                            drawingBoard.setCurrentStrokeWidth(width);
+                        }
+                    } else {
+                        drawingBoard.setCurrentStrokeWidth(width);
+                    }
                 }
             }
         });
@@ -272,7 +320,23 @@ public class Toolbar extends JToolBar {
             public void actionPerformed(ActionEvent e) {
                 String selected = (String) fontComboBox.getSelectedItem();
                 if (selected != null) {
-                    drawingBoard.setCurrentFontName(selected);
+                    Shape selectedShape = drawingBoard.getSelectedShape();
+                    if (selectedShape != null && selectedShape instanceof TextShape) {
+                        int result = JOptionPane.showConfirmDialog(drawingBoard,
+                                "是否将字体应用到选中的文字？\n\n" +
+                                "• 点击\"是\"：应用到选中文字\n" +
+                                "• 点击\"否\"：仅设置默认字体",
+                                "应用字体",
+                                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                        if (result == JOptionPane.YES_OPTION) {
+                            drawingBoard.applyFontToSelected(selected, -1);
+                            updateButtonStates();
+                        } else {
+                            drawingBoard.setCurrentFontName(selected);
+                        }
+                    } else {
+                        drawingBoard.setCurrentFontName(selected);
+                    }
                 }
             }
         });
@@ -290,7 +354,43 @@ public class Toolbar extends JToolBar {
                 String selected = (String) fontSizeComboBox.getSelectedItem();
                 if (selected != null) {
                     int size = Integer.parseInt(selected);
-                    drawingBoard.setCurrentFontSize(size);
+                    Shape selectedShape = drawingBoard.getSelectedShape();
+                    if (selectedShape != null && selectedShape instanceof TextShape) {
+                        int result = JOptionPane.showConfirmDialog(drawingBoard,
+                                "是否将字号应用到选中的文字？\n\n" +
+                                "• 点击\"是\"：应用到选中文字\n" +
+                                "• 点击\"否\"：仅设置默认字号",
+                                "应用字号",
+                                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                        if (result == JOptionPane.YES_OPTION) {
+                            drawingBoard.applyFontToSelected(null, size);
+                            updateButtonStates();
+                        } else {
+                            drawingBoard.setCurrentFontSize(size);
+                        }
+                    } else {
+                        drawingBoard.setCurrentFontSize(size);
+                    }
+                }
+            }
+        });
+
+        JButton editTextButton = new JButton("编辑文字");
+        editTextButton.setPreferredSize(new Dimension(80, 30));
+        editTextButton.setFont(new Font("宋体", Font.PLAIN, 12));
+        editTextButton.setFocusPainted(false);
+        editTextButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Shape selectedShape = drawingBoard.getSelectedShape();
+                if (selectedShape != null && selectedShape instanceof TextShape) {
+                    drawingBoard.editSelectedText();
+                    updateButtonStates();
+                } else {
+                    JOptionPane.showMessageDialog(drawingBoard,
+                            "请先选择一个文字图形！",
+                            "提示",
+                            JOptionPane.INFORMATION_MESSAGE);
                 }
             }
         });
@@ -299,6 +399,7 @@ public class Toolbar extends JToolBar {
         add(fontComboBox);
         add(sizeLabel);
         add(fontSizeComboBox);
+        add(editTextButton);
     }
 
     private void createEditButtons() {

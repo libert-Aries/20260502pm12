@@ -6,6 +6,10 @@ public class Line extends Shape {
         super(x1, y1, x2, y2, color, strokeWidth);
     }
 
+    public Line(int x1, int y1, int x2, int y2, Color color, float strokeWidth, boolean filled, Color fillColor) {
+        super(x1, y1, x2, y2, color, strokeWidth, filled, fillColor);
+    }
+
     @Override
     public void draw(Graphics2D g2d) {
         g2d.setColor(color);
@@ -42,6 +46,6 @@ public class Line extends Shape {
 
     @Override
     public Shape clone() {
-        return new Line(x1, y1, x2, y2, color, strokeWidth);
+        return new Line(x1, y1, x2, y2, color, strokeWidth, filled, fillColor);
     }
 }
